@@ -24,8 +24,7 @@ public class ProductService(
             DateTime.UtcNow,
             command.WarehouseNumber);
 
-        repository.Add(product);
-        return product.Id;
+        return repository.Add(product);
     }
 
     public ProductModel GetById(Guid id)

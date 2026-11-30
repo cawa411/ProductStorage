@@ -4,7 +4,7 @@ namespace ProductStorage.DAL;
 
 public interface IProductRepository
 {
-    void Add(Product product);
+    Guid Add(Product product);
 
     Product? GetById(Guid id);
 

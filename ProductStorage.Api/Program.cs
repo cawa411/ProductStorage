@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Serialization;
 using FluentValidation;
+using Npgsql;
 using ProductStorage.Api.Grpc;
 using ProductStorage.Api.Grpc.Interceptors;
 using ProductStorage.Api.Http.Middleware;
@@ -13,7 +14,11 @@ ValidatorOptions.Global.LanguageManager.Culture = new CultureInfo("ru");
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddSingleton<IProductRepository, InMemoryProductRepository>();
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("Не задана строка подключения DefaultConnection.");
+
+builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(connectionString));
+builder.Services.AddSingleton<IProductRepository, PostgresProductRepository>();
 builder.Services.AddSingleton<IProductService, ProductService>();
 builder.Services.AddValidatorsFromAssemblyContaining<CreateProductCommandValidator>(ServiceLifetime.Singleton);
 
@@ -41,8 +46,6 @@ app.MapControllers();
 app.MapGrpcService<ProductsGrpcService>();
 app.MapGrpcReflectionService();
 
-var connectionString = app.Configuration.GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException("Не задана строка подключения DefaultConnection.");
 MigrationRunner.RunMigrations(connectionString);
 
 app.Run();
