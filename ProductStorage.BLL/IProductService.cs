@@ -4,7 +4,9 @@ namespace ProductStorage.BLL;
 
 public interface IProductService
 {
-    Guid Create(CreateProductCommand command);
+    Guid Create(ProductInput input);
+
+    void Update(Guid id, ProductInput input);
 
     ProductModel GetById(Guid id);
 

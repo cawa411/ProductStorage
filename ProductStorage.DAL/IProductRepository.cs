@@ -4,7 +4,9 @@ namespace ProductStorage.DAL;
 
 public interface IProductRepository
 {
-    void Add(Product product);
+    Guid Add(Product product);
+
+    bool Update(Guid id, string name, decimal price, double weight, ProductType type, int warehouseNumber);
 
     Product? GetById(Guid id);
 

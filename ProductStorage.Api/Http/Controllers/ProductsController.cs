@@ -14,7 +14,7 @@ public class ProductsController(IProductService productService) : ControllerBase
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public ActionResult<CreateProductResponse> Create(CreateProductRequest request)
     {
-        var id = productService.Create(new CreateProductCommand(
+        var id = productService.Create(new ProductInput(
             request.Name,
             request.Price,
             request.Weight,
@@ -22,6 +22,22 @@ public class ProductsController(IProductService productService) : ControllerBase
             request.WarehouseNumber));
 
         return CreatedAtAction(nameof(GetById), new { id }, new CreateProductResponse(id));
+    }
+
+    [HttpPut("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public IActionResult Update(Guid id, UpdateProductRequest request)
+    {
+        productService.Update(id, new ProductInput(
+            request.Name,
+            request.Price,
+            request.Weight,
+            request.Type,
+            request.WarehouseNumber));
+
+        return NoContent();
     }
 
     [HttpGet]

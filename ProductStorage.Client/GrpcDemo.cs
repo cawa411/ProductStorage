@@ -29,6 +29,19 @@ public class GrpcDemo(string address)
         Print(await client.GetProductByIdAsync(new GetProductByIdRequest { Id = ids[0] }));
 
         Console.WriteLine();
+        Console.WriteLine("Обновляю товар и запрашиваю его снова:");
+        await client.UpdateProductAsync(new UpdateProductRequest
+        {
+            Id = ids[0],
+            Name = "Электрический чайник",
+            Price = 2299.90,
+            Weight = 1.1,
+            Type = ProductType.Appliances,
+            WarehouseNumber = 3,
+        });
+        Print(await client.GetProductByIdAsync(new GetProductByIdRequest { Id = ids[0] }));
+
+        Console.WriteLine();
         Console.WriteLine("Товар по несуществующему Id:");
         await ShowError(() => client.GetProductByIdAsync(new GetProductByIdRequest { Id = Guid.NewGuid().ToString() }).ResponseAsync);
 
