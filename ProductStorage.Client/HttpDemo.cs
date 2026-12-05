@@ -36,6 +36,22 @@ public class HttpDemo(string address)
             var product = await ReadOrPrintProblem<ProductDto>(await http.GetAsync($"api/products/{ids[0]}"));
             if (product is not null)
                 Print(product);
+
+            Console.WriteLine();
+            Console.WriteLine("Обновляю товар и запрашиваю его снова:");
+            var changes = new CreateProductBody("Телевизор 4K", 37990m, 12.5, "Appliances", 3);
+            using var updated = await http.PutAsJsonAsync($"api/products/{ids[0]}", changes, JsonOptions);
+            if (updated.IsSuccessStatusCode)
+            {
+                using var response = await http.GetAsync($"api/products/{ids[0]}");
+                var updatedProduct = await ReadOrPrintProblem<ProductDto>(response);
+                if (updatedProduct is not null)
+                    Print(updatedProduct);
+            }
+            else
+            {
+                await ReadOrPrintProblem<ProductDto>(updated);
+            }
         }
 
         Console.WriteLine();

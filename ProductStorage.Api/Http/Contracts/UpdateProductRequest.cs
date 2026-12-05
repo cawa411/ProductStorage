@@ -1,8 +1,8 @@
 using ProductStorage.DAL.Models;
 
-namespace ProductStorage.BLL.Models;
+namespace ProductStorage.Api.Http.Contracts;
 
-public record CreateProductCommand(
+public record UpdateProductRequest(
     string Name,
     decimal Price,
     double Weight,

@@ -40,6 +40,20 @@ public sealed class PostgresProductRepository(NpgsqlDataSource dataSource) : IPr
             });
     }
 
+    public bool Update(Guid id, string name, decimal price, double weight, ProductType type, int warehouseNumber)
+    {
+        using var connection = dataSource.OpenConnection();
+        var rows = connection.Execute(
+            """
+            UPDATE products
+            SET name = @Name, price = @Price, weight = @Weight, type = @Type, warehouse_number = @WarehouseNumber
+            WHERE id = @Id;
+            """,
+            new { Id = id, Name = name, Price = price, Weight = weight, Type = (int)type, WarehouseNumber = warehouseNumber });
+
+        return rows > 0;
+    }
+
     public Product? GetById(Guid id)
     {
         using var connection = dataSource.OpenConnection();

@@ -8,23 +8,39 @@ namespace ProductStorage.BLL;
 
 public class ProductService(
     IProductRepository repository,
-    IValidator<CreateProductCommand> createValidator,
+    IValidator<ProductInput> productValidator,
     IValidator<GetProductsQuery> listValidator) : IProductService
 {
-    public Guid Create(CreateProductCommand command)
+    public Guid Create(ProductInput input)
     {
-        createValidator.ValidateAndThrow(command);
+        productValidator.ValidateAndThrow(input);
 
         var product = new Product(
             Guid.NewGuid(),
-            command.Name.Trim(),
-            command.Price,
-            command.Weight,
-            command.Type,
+            input.Name.Trim(),
+            input.Price,
+            input.Weight,
+            input.Type,
             DateTime.UtcNow,
-            command.WarehouseNumber);
+            input.WarehouseNumber);
 
         return repository.Add(product);
+    }
+
+    public void Update(Guid id, ProductInput input)
+    {
+        productValidator.ValidateAndThrow(input);
+
+        var updated = repository.Update(
+            id,
+            input.Name.Trim(),
+            input.Price,
+            input.Weight,
+            input.Type,
+            input.WarehouseNumber);
+
+        if (!updated)
+            throw new ProductNotFoundException(id);
     }
 
     public ProductModel GetById(Guid id)

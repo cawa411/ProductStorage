@@ -20,7 +20,7 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(connectionString));
 builder.Services.AddSingleton<IProductRepository, PostgresProductRepository>();
 builder.Services.AddSingleton<IProductService, ProductService>();
-builder.Services.AddValidatorsFromAssemblyContaining<CreateProductCommandValidator>(ServiceLifetime.Singleton);
+builder.Services.AddValidatorsFromAssemblyContaining<ProductInputValidator>(ServiceLifetime.Singleton);
 
 builder.Services.AddGrpc(options =>
 {

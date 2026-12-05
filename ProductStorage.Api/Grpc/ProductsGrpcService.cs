@@ -13,7 +13,7 @@ public class ProductsGrpcService(IProductService productService) : Products.Prod
 
     public override Task<CreateProductResponse> CreateProduct(CreateProductRequest request, ServerCallContext context)
     {
-        var id = productService.Create(new CreateProductCommand(
+        var id = productService.Create(new ProductInput(
             request.Name,
             ToPrice(request.Price),
             request.Weight,
@@ -21,6 +21,19 @@ public class ProductsGrpcService(IProductService productService) : Products.Prod
             request.WarehouseNumber));
 
         return Task.FromResult(new CreateProductResponse { Id = id.ToString() });
+    }
+
+    public override Task<Empty> UpdateProduct(UpdateProductRequest request, ServerCallContext context)
+    {
+        var id = ParseId(request.Id);
+        productService.Update(id, new ProductInput(
+            request.Name,
+            ToPrice(request.Price),
+            request.Weight,
+            (DomainProductType)request.Type,
+            request.WarehouseNumber));
+
+        return Task.FromResult(new Empty());
     }
 
     public override Task<GetProductsResponse> GetProducts(GetProductsRequest request, ServerCallContext context)
@@ -45,22 +58,32 @@ public class ProductsGrpcService(IProductService productService) : Products.Prod
 
     public override Task<ProductReply> GetProductById(GetProductByIdRequest request, ServerCallContext context)
     {
-        if (!Guid.TryParse(request.Id, out var id))
-            throw new RpcException(new Status(StatusCode.InvalidArgument, $"Некорректный Id: \"{request.Id}\"."));
+        return Task.FromResult(ToReply(productService.GetById(ParseId(request.Id))));
+    }
 
-        return Task.FromResult(ToReply(productService.GetById(id)));
+    private static Guid ParseId(string value)
+    {
+        if (!Guid.TryParse(value, out var id))
+            throw new RpcException(new Status(StatusCode.InvalidArgument, $"Некорректный Id: \"{value}\"."));
+
+        return id;
     }
 
     private static decimal ToPrice(double value)
     {
-        try
-        {
-            return (decimal)value;
-        }
-        catch (OverflowException)
-        {
-            throw new RpcException(new Status(StatusCode.InvalidArgument, $"Некорректная цена: {value}."));
-        }
+        var text = value.ToString("R", CultureInfo.InvariantCulture);
+        if (!decimal.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var price))
+            throw new RpcException(new Status(StatusCode.InvalidArgument, $"Некорректная цена: {text}."));
+
+        var rounded = decimal.Round(price, 2);
+        if (price == rounded || Math.Abs(price - rounded) > 0.000000001m)
+            return price;
+
+        var roundedValue = (double)rounded;
+        if (value >= Math.BitDecrement(roundedValue) && value <= Math.BitIncrement(roundedValue))
+            return rounded;
+
+        return price;
     }
 
     private static DateOnly ParseDate(string value)
